@@ -2,6 +2,6 @@
 # Starts on the OLD image, so the release to task5 is a real Git change.
 app:
   image:
-    tag: task3
+    tag: task5
   # The task3 image has no /ready endpoint yet.
-  readinessPath: /health
+  readinessPath: /ready

@@ -8,8 +8,8 @@ metadata:
 spec:
   project: default
   source:
-    # TODO: replace <you> with your GitHub username
-    repoURL: https://github.com/<you>/webapp-gitops.git
+    
+    repoURL: https://github.com/Abeermorshdy/webapp-gitops.git
     targetRevision: main
     path: charts/webapp-stack
     helm:

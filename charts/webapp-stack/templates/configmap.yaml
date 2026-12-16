@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: webapp-config
+  labels:
+    app: webapp-api
+data:
+  APP_TITLE: "WebApp"
+  APP_ENV: "dev"
+  MYSQL_WRITE_HOST: "mysql-write"
+  MYSQL_READ_HOST: "mysql-read"

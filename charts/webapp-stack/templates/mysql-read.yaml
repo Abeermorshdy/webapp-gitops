@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-read
+  labels:
+    app: mysql
+    role: read
+spec:
+  replicas: {{ .Values.mysql.read.replicaCount }}
+  selector:
+    matchLabels:
+      app: mysql
+      role: read
+  template:
+    metadata:
+      labels:
+        app: mysql
+        role: read
+    spec:
+      containers:
+        - name: mysql
+          image: "{{ .Values.mysql.read.image.repository }}:{{ .Values.mysql.read.image.tag }}"
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROLE
+              value: replica
+            - name: MYSQL_SOURCE_HOST
+              value: mysql-write
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_REPL_USER
+              value: repl
+            - name: MYSQL_REPL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_REPL_PASSWORD
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+              # One data folder per Pod: two MySQL servers cannot share one folder.
+              subPathExpr: read/$(POD_NAME)
+          # Task 5: same probes as the write server. A replica may restart once
+          # if it starts before mysql-write is ready; it retries by itself.
+          startupProbe:
+            exec:
+              command: ["sh", "-c", 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"']
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"']
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT 1"']
+            periodSeconds: 10
+            timeoutSeconds: 5
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: mysql-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-read
+  labels:
+    app: mysql
+    role: read
+spec:
+  type: ClusterIP
+  selector:
+    app: mysql
+    role: read
+  ports:
+    - port: 3306
+      targetPort: 3306

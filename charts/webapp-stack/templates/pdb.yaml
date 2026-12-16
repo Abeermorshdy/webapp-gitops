@@ -1,0 +1,14 @@
+# Task 5: limits voluntary disruptions (a drain, a node upgrade).
+# kubectl drain waits instead of evicting the last ready Pod.
+# It does not protect against a node crash.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: webapp-api
+  labels:
+    app: webapp-api
+spec:
+  minAvailable: {{ .Values.app.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      app: webapp-api

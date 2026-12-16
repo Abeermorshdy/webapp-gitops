@@ -1,0 +1,41 @@
+# Default values for webapp-stack.
+# environments/dev/values.yaml (in the repo root) overrides what differs per environment.
+
+app:
+  replicaCount: 2
+  image:
+    repository: webapp-api
+    tag: task3
+  service:
+    port: 80
+    targetPort: 8000
+  # Task 5: readiness endpoint. The task3 image has no /ready, so the first
+  # Git version overrides this to /health; the task5 release switches to /ready.
+  readinessPath: /ready
+  # Task 5: PodDisruptionBudget
+  pdb:
+    minAvailable: 1
+
+mysql:
+  auth:
+    rootPassword: root123
+    password: webapp123
+    replicationPassword: repl123
+  write:
+    replicaCount: 1
+    image:
+      repository: webapp-mysql
+      tag: task3
+  read:
+    replicaCount: 2
+    image:
+      repository: webapp-mysql
+      tag: task3
+
+storage:
+  size: 2Gi
+  hostPath: /data/webapp-mysql
+  nodeName: minikube-m02
+
+ingress:
+  className: nginx

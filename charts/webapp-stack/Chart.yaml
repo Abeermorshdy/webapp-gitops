@@ -1,0 +1,6 @@
+apiVersion: v2
+name: webapp-stack
+description: WebApp API with MySQL write/read replication (Task 3 baseline, Task 5 additions)
+type: application
+version: 0.1.0
+appVersion: "task3"
